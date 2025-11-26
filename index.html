@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Subnet Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- LOGIN FORM -->
+        <div id="loginForm" class="card">
+            <div class="logo">
+                <div class="logo-icon">🔐</div>
+            </div>
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Sign in to access the subnet calculator</p>
+            
+            <div id="loginAlert" class="alert"></div>
+            
+            <div class="input-group">
+                <label for="loginUser">Username</label>
+                <input type="text" id="loginUser" placeholder="Enter your username">
+            </div>
+            
+            <div class="input-group">
+                <label for="loginPass">Password</label>
+                <input type="password" id="loginPass" placeholder="Enter your password">
+            </div>
+            
+            <button id="buttonLogin">Sign In</button>
+            
+            <div class="toggle-text">
+                Don't have an account? 
+                <a class="toggle-link" id="openRegister">Create one</a>
+            </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerForm" class="card hidden">
+            <div class="logo">
+                <div class="logo-icon">📝</div>
+            </div>
+            <h1>Create Account</h1>
+            <p class="subtitle">Join us to start calculating subnets</p>
+            
+            <div id="registerAlert" class="alert"></div>
+            
+            <div class="input-group">
+                <label for="regUser">Username</label>
+                <input type="text" id="regUser" placeholder="Choose a username">
+            </div>
+            
+            <div class="input-group">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" placeholder="Enter your email">
+            </div>
+            
+            <div class="input-group">
+                <label for="regPass">Password</label>
+                <input type="password" id="regPass" placeholder="Create a password">
+            </div>
+            
+            <button id="buttonRegister">Create Account</button>
+            
+            <div class="toggle-text">
+                Already have an account? 
+                <a class="toggle-link" id="openLogin">Sign in</a>
+            </div>
+        </div>
+
+        <!-- SUBNET CALCULATOR -->
+        <div id="calculatorApp" class="card calculator hidden">
+            <div class="header-bar">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userName"></span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+            
+            <div class="calculator-header">
+                <div class="logo-icon-small">🌐</div>
+                <h1>Advanced Subnet Calculator</h1>
+                <p class="subtitle">Complete network analysis with visual graphics</p>
+            </div>
+            
+            <div id="calcAlert" class="alert"></div>
+            
+            <div class="input-section">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="ipAddress">IP Address</label>
+                        <input type="text" id="ipAddress" placeholder="e.g., 192.168.1.0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="subnetMask">Subnet Mask (CIDR)</label>
+                        <input type="number" id="subnetMask" placeholder="24" min="0" max="32">
+                    </div>
+                </div>
+                
+                <button id="calculateBtn" class="btn-calculate">
+                    <span>🔍</span> Calculate Subnet
+                </button>
+            </div>
+            
+            <div id="results" class="hidden">
+                <!-- Visual Summary Section -->
+                <div class="result-section">
+                    <h2 class="section-title">📊 Visual Summary</h2>
+                    
+                    <!-- Network Visualization -->
+                    <div class="visual-card">
+                        <h3 class="visual-title">Network Range Visualization</h3>
+                        <div class="network-bar">
+                            <div class="network-segment network-addr">
+                                <span class="segment-label">Network</span>
+                                <span class="segment-value" id="vizNetworkAddr">-</span>
+                            </div>
+                            <div class="network-segment host-range">
+                                <span class="segment-label">Usable Hosts Range</span>
+                                <span class="segment-value" id="vizHostRange">-</span>
+                            </div>
+                            <div class="network-segment broadcast-addr">
+                                <span class="segment-label">Broadcast</span>
+                                <span class="segment-value" id="vizBroadcastAddr">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hosts Chart -->
+                    <div class="charts-grid">
+                        <div class="visual-card">
+                            <h3 class="visual-title">Host Distribution</h3>
+                            <div class="chart-container">
+                                <div class="pie-chart">
+                                    <div class="pie-slice usable" id="usableSlice"></div>
+                                    <div class="pie-slice reserved" id="reservedSlice"></div>
+                                    <div class="pie-center">
+                                        <div class="pie-value" id="pieValue">-</div>
+                                        <div class="pie-label">Total</div>
+                                    </div>
+                                </div>
+                                <div class="chart-legend">
+                                    <div class="legend-item">
+                                        <span class="legend-color usable-color"></span>
+                                        <span>Usable: <strong id="legendUsable">-</strong></span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-color reserved-color"></span>
+                                        <span>Reserved: <strong id="legendReserved">2</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subnet Bits Visualization -->
+                        <div class="visual-card">
+                            <h3 class="visual-title">Bit Distribution</h3>
+                            <div class="bits-visual">
+                                <div class="bits-row">
+                                    <div class="bits-label">Network Bits</div>
+                                    <div class="bits-bar">
+                                        <div class="bits-fill network-bits" id="networkBitsBar"></div>
+                                        <span class="bits-value" id="networkBitsValue">-</span>
+                                    </div>
+                                </div>
+                                <div class="bits-row">
+                                    <div class="bits-label">Host Bits</div>
+                                    <div class="bits-bar">
+                                        <div class="bits-fill host-bits" id="hostBitsBar"></div>
+                                        <span class="bits-value" id="hostBitsValue">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Basic Info Section -->
+                <div class="result-section">
+                    <h2 class="section-title">📋 Basic Information</h2>
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <div class="result-icon">🎭</div>
+                            <div class="result-label">Subnet Mask</div>
+                            <div class="result-value" id="maskDecimal">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">📍</div>
+                            <div class="result-label">CIDR Notation</div>
+                            <div class="result-value" id="cidrNotation">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">🔀</div>
+                            <div class="result-label">Wildcard Mask</div>
+                            <div class="result-value" id="wildcardMask">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">🏷️</div>
+                            <div class="result-label">Network Class</div>
+                            <div class="result-value" id="networkClass">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Network Addresses Section -->
+                <div class="result-section">
+                    <h2 class="section-title">🌐 Network Addresses</h2>
+                    <div class="result-grid">
+                        <div class="result-card highlight">
+                            <div class="result-icon">🏠</div>
+                            <div class="result-label">Network Address</div>
+                            <div class="result-value" id="networkAddr">-</div>
+                        </div>
+                        <div class="result-card highlight">
+                            <div class="result-icon">📡</div>
+                            <div class="result-label">Broadcast Address</div>
+                            <div class="result-value" id="broadcastAddr">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">▶️</div>
+                            <div class="result-label">First Usable Host</div>
+                            <div class="result-value" id="firstHost">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">⏸️</div>
+                            <div class="result-label">Last Usable Host</div>
+                            <div class="result-value" id="lastHost">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Host Information Section -->
+                <div class="result-section">
+                    <h2 class="section-title">👥 Host Information</h2>
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <div class="result-icon">💯</div>
+                            <div class="result-label">Total Hosts</div>
+                            <div class="result-value" id="totalHosts">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">✅</div>
+                            <div class="result-label">Usable Hosts</div>
+                            <div class="result-value" id="usableHosts">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">🔢</div>
+                            <div class="result-label">N° Bits - SR</div>
+                            <div class="result-value" id="bitsSR">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">🗂️</div>
+                            <div class="result-label">N° Subredes</div>
+                            <div class="result-value" id="numSubredes">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Information Section -->
+                <div class="result-section">
+                    <h2 class="section-title">⚙️ Advanced Information</h2>
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <div class="result-icon">🎯</div>
+                            <div class="result-label">N° Bits - Host</div>
+                            <div class="result-value" id="bitsHost">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">📊</div>
+                            <div class="result-label">N° Host x SR</div>
+                            <div class="result-value" id="hostXSR">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">🌍</div>
+                            <div class="result-label">Network Type</div>
+                            <div class="result-value" id="networkType">-</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-icon">🔐</div>
+                            <div class="result-label">IP Type</div>
+                            <div class="result-value" id="ipType">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Binary Representation Section -->
+                <div class="result-section">
+                    <h2 class="section-title">💻 Binary Representation</h2>
+                    <div class="binary-container">
+                        <div class="binary-row">
+                            <span class="binary-label">IP Address:</span>
+                            <span class="binary-value" id="ipBinary">-</span>
+                        </div>
+                        <div class="binary-row">
+                            <span class="binary-label">Subnet Mask:</span>
+                            <span class="binary-value" id="maskBinary">-</span>
+                        </div>
+                        <div class="binary-row">
+                            <span class="binary-label">Network:</span>
+                            <span class="binary-value" id="networkBinary">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
